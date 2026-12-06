@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}About EVERLOOM &amp; Fair Trade — Social Responsibility{% endblock %}
+
+{% block content %}
+<!-- Intro & SCR Mission -->
+<section class="py-5">
+  <div class="container">
+    <div class="row align-items-center g-5 mb-5">
+      <div class="col-lg-6">
+        <span class="section-kicker">Social &amp; Community Responsibility (SCR)</span>
+        <h1 class="section-heading mb-3">Preserving Living Heritage Through Fair Digital Access</h1>
+        <p class="text-muted-earth mb-3">
+          EVERLOOM was created to bridge the digital divide faced by rural and semi-urban craft communities across India.
+          Skilled artisans often depend on layers of intermediaries that erode their fair earnings and hide their stories.
+        </p>
+        <p class="text-muted-earth mb-4">
+          By empowering artisans to showcase their crafts directly to conscious buyers, EVERLOOM protects cultural traditions,
+          improves household incomes, and nurtures sustainable handmade livelihoods.
+        </p>
+
+        <div class="row g-3">
+          <div class="col-4">
+            <div class="stat-card text-center">
+              <div class="fs-3 fw-bold font-serif text-primary-sage">{{ stats.artisans }}</div>
+              <div class="small text-muted-earth">Verified Artisans</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-card text-center">
+              <div class="fs-3 fw-bold font-serif text-primary-sage">{{ stats.products }}</div>
+              <div class="small text-muted-earth">Active Crafts</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-card text-center">
+              <div class="fs-3 fw-bold font-serif text-primary-sage">{{ stats.regions }}</div>
+              <div class="small text-muted-earth">Craft Regions</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="hero-image-frame">
+          <img src="{{ url_for('static', filename='images/heritage_fairtrade.jpg') }}" alt="Indian handloom artisan weaving traditional fabric">
+        </div>
+      </div>
+    </div>
+
+    <!-- Fair Trade Awareness Quote -->
+    <div class="fair-trade-banner mb-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-9">
+          <span class="badge bg-light text-primary-sage rounded-pill px-3 py-2 mb-3">Fair Trade Awareness</span>
+          <blockquote class="fair-trade-quote mb-3">
+            "Behind every handmade product is a skilled artisan, a cultural tradition and a story worth preserving."
+          </blockquote>
+          <p class="mb-0 text-light text-opacity-75">
+            On EVERLOOM, customers discover the maker's name, region, and craft origin alongside every product—building
+            meaningful transparency and direct recognition.
+          </p>
+        </div>
+        <div class="col-lg-3 text-lg-end">
+          <a href="{{ url_for('artisans') }}" class="btn btn-terracotta px-4 py-2">Meet Our Artisans</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Regional Craft Discovery -->
+    <div id="regional-crafts" class="pt-2">
+      <span class="section-kicker">Regional Craft Discovery</span>
+      <h2 class="section-heading mb-2">Traditional Crafts of India</h2>
+      <p class="text-muted-earth mb-4">
+        Explore India's distinct regional craft clusters featured across the EVERLOOM marketplace.
+      </p>
+
+      <div class="row g-4">
+        {% for rc in regional_crafts %}
+          <div class="col-lg-6">
+            <div class="surface-card p-4 h-100 d-flex flex-column">
+              <div class="d-flex flex-column flex-sm-row gap-3 align-items-sm-center mb-3">
+                <img src="{{ url_for('static', filename=rc.image) }}" alt="{{ rc.craft_name }}" class="rounded-3 border flex-shrink-0" style="width: 110px; height: 110px; object-fit: cover;">
+                <div>
+                  <span class="region-badge mb-2"><i class="fa-solid fa-location-dot"></i>{{ rc.region }} &ndash; {{ rc.city }}</span>
+                  <h3 class="h5 fw-bold mb-1">{{ rc.craft_name }}</h3>
+                  <p class="small text-muted-earth mb-0">{{ rc.description }}</p>
+                </div>
+              </div>
+
+              {% if rc.related_products %}
+                <div class="mt-auto pt-3 border-top">
+                  <div class="small fw-bold text-primary-sage mb-2">Related Crafts on EVERLOOM:</div>
+                  <div class="row g-2">
+                    {% for rp in rc.related_products %}
+                      <div class="col-sm-6">
+                        <a href="{{ url_for('product_details', product_id=rp.product_id) }}" class="d-flex align-items-center gap-2 p-2 rounded-3 bg-cream border text-decoration-none">
+                          <img src="{{ url_for('static', filename=rp.image) }}" alt="{{ rp.product_name }}" class="rounded-2" style="width: 40px; height: 40px; object-fit: cover;">
+                          <div class="overflow-hidden">
+                            <div class="small fw-bold text-dark text-truncate">{{ rp.product_name }}</div>
+                            <div class="text-primary-sage fw-semibold" style="font-size: 0.74rem;">&#8377;{{ "%.0f"|format(rp.price) }}</div>
+                          </div>
+                        </a>
+                      </div>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

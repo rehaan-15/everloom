@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Register — EVERLOOM{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 col-xl-7">
+        <div class="surface-card p-4 p-md-5">
+          <div class="text-center mb-4">
+            <span class="section-kicker">Join Our Community</span>
+            <h1 class="h2 fw-bold mb-1">Create Your EVERLOOM Account</h1>
+            <p class="small text-muted-earth mb-0">
+              Choose whether you would like to shop handmade crafts or sell your own creations.
+            </p>
+          </div>
+
+          <form id="registerForm" method="POST" action="{{ url_for('register') }}" enctype="multipart/form-data">
+            <input type="hidden" id="registerRoleInput" name="role" value="{{ selected_role }}">
+
+            <!-- Role Switcher -->
+            <div class="role-toggle-group">
+              <button type="button" class="role-toggle-btn {% if selected_role == 'customer' %}active{% endif %}" data-role-choice="customer">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <i class="fa-solid fa-bag-shopping text-primary-sage"></i>
+                  <strong class="small">Customer Account</strong>
+                </div>
+                <div class="text-muted-earth" style="font-size: 0.78rem;">
+                  Browse crafts, manage cart &amp; track orders.
+                </div>
+              </button>
+
+              <button type="button" class="role-toggle-btn {% if selected_role == 'artisan' %}active{% endif %}" data-role-choice="artisan">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <i class="fa-solid fa-hands-holding-circle text-terracotta"></i>
+                  <strong class="small">Artisan Account</strong>
+                </div>
+                <div class="text-muted-earth" style="font-size: 0.78rem;">
+                  Showcase heritage crafts (admin approval required).
+                </div>
+              </button>
+            </div>
+
+            <!-- Common Fields -->
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label for="regName" class="form-label">Full Name *</label>
+                <input type="text" id="regName" name="name" class="form-control" required minlength="2" maxlength="100" value="{{ form_data.get('name', '') }}" placeholder="e.g., Priya Nair">
+              </div>
+              <div class="col-md-6">
+                <label for="regEmail" class="form-label">Email Address *</label>
+                <input type="email" id="regEmail" name="email" class="form-control" required value="{{ form_data.get('email', '') }}" placeholder="priya@example.com">
+              </div>
+              <div class="col-md-6">
+                <label for="regPhone" class="form-label">Phone Number *</label>
+                <input type="tel" id="regPhone" name="phone" class="form-control" required value="{{ form_data.get('phone', '') }}" placeholder="10-digit mobile number">
+              </div>
+              <div class="col-md-6">
+                <label for="regPassword" class="form-label">Password *</label>
+                <input type="password" id="regPassword" name="password" class="form-control" required minlength="6" placeholder="Minimum 6 characters">
+              </div>
+              <div class="col-md-12">
+                <label for="regConfirmPassword" class="form-label">Confirm Password *</label>
+                <input type="password" id="regConfirmPassword" name="confirm_password" class="form-control" required minlength="6" placeholder="Re-enter your password">
+              </div>
+            </div>
+
+            <!-- Customer-Only Fields -->
+            <div id="customerFields" class="{% if selected_role == 'artisan' %}d-none{% endif %}">
+              <div class="mb-3">
+                <label for="regAddress" class="form-label">Delivery Address *</label>
+                <textarea id="regAddress" name="address" rows="2" class="form-control" data-req-customer placeholder="Street, apartment, city, state, PIN code">{{ form_data.get('address', '') }}</textarea>
+              </div>
+            </div>
+
+            <!-- Artisan-Only Fields -->
+            <div id="artisanFields" class="{% if selected_role != 'artisan' %}d-none{% endif %}">
+              <div class="p-3 rounded-3 bg-cream border mb-3 small text-muted-earth">
+                <i class="fa-solid fa-circle-info text-primary-sage me-1"></i>
+                Artisan accounts remain <strong>pending</strong> until verified by an EVERLOOM administrator.
+              </div>
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label for="regLocation" class="form-label">Location (City &amp; State) *</label>
+                  <input type="text" id="regLocation" name="location" class="form-control" data-req-artisan value="{{ form_data.get('location', '') }}" placeholder="e.g., Jaipur, Rajasthan">
+                </div>
+                <div class="col-md-6">
+                  <label for="regCraftType" class="form-label">Craft Category *</label>
+                  <select id="regCraftType" name="craft_type" class="form-select" data-req-artisan>
+                    <option value="">Select your craft speciality</option>
+                    {% for cat in all_categories %}
+                      <option value="{{ cat }}" {% if form_data.get('craft_type') == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="regBio" class="form-label">Short Biography &amp; Craft Background *</label>
+                <textarea id="regBio" name="biography" rows="3" class="form-control" data-req-artisan minlength="15" placeholder="Describe your craft tradition, materials, and workshop story...">{{ form_data.get('biography', '') }}</textarea>
+              </div>
+              <div class="mb-3">
+                <label for="regProfileImage" class="form-label">Profile Image (PNG, JPG, WEBP up to 4 MB)</label>
+                <input type="file" id="regProfileImage" name="profile_image" class="form-control" accept=".png,.jpg,.jpeg,.webp,.gif" data-preview-target="regProfilePreview">
+                <img id="regProfilePreview" src="#" alt="Preview" class="d-none mt-2 rounded-circle object-fit-cover border" style="width: 72px; height: 72px;">
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-sage w-100 py-2 mt-2 fs-6">
+              Create Account <i class="fa-solid fa-check ms-2"></i>
+            </button>
+          </form>
+
+          <p class="text-center small text-muted-earth mt-4 mb-0">
+            Already registered? <a href="{{ url_for('login') }}" class="fw-semibold">Sign in here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block title %}EVERLOOM — Every Craft Has a Story{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-6">
+        <span class="hero-eyebrow">
+          <i class="fa-solid fa-hands-holding-circle"></i>
+          Direct Artisan-to-Patron Marketplace
+        </span>
+        <h1 class="hero-title">Every Craft Has a Story.</h1>
+        <p class="hero-subtitle">
+          Discover beautiful handmade creations, support local artisans and preserve the beauty
+          of traditional craftsmanship.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('marketplace') }}" class="btn btn-sage btn-lg px-4">
+            Explore Marketplace <i class="fa-solid fa-arrow-right ms-2"></i>
+          </a>
+          <a href="{{ url_for('register', role='artisan') }}" class="btn btn-terracotta btn-lg px-4">
+            Become an Artisan
+          </a>
+        </div>
+
+        <div class="row g-3 mt-4 pt-2">
+          <div class="col-4">
+            <div class="fw-bold fs-4 font-serif text-primary-sage">100%</div>
+            <div class="small text-muted-earth">Artisan Verified</div>
+          </div>
+          <div class="col-4">
+            <div class="fw-bold fs-4 font-serif text-primary-sage">Zero</div>
+            <div class="small text-muted-earth">Middlemen Cut</div>
+          </div>
+          <div class="col-4">
+            <div class="fw-bold fs-4 font-serif text-primary-sage">7+</div>
+            <div class="small text-muted-earth">Heritage Crafts</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="hero-image-frame">
+          <img src="{{ url_for('static', filename='images/hero_crafts.jpg') }}" alt="Traditional Indian Handicrafts on EVERLOOM">
+          <div class="hero-floating-note">
+            <div>
+              <div class="fw-bold small text-primary-sage">Handcrafted in India</div>
+              <div class="text-muted-earth" style="font-size: 0.78rem;">
+                From Jaipur Blue Pottery to Assam Bamboo &amp; Kashmir Pashmina
+              </div>
+            </div>
+            <a href="{{ url_for('artisans') }}" class="btn btn-outline-sage btn-sm px-3 flex-shrink-0">
+              Meet Makers
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Categories -->
+<section class="section-pad pt-2">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+      <div>
+        <span class="section-kicker">Curated Traditions</span>
+        <h2 class="section-heading mb-0">Featured Categories</h2>
+      </div>
+      <a href="{{ url_for('marketplace') }}" class="fw-semibold small">
+        View all crafts <i class="fa-solid fa-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-7 g-3">
+      {% for cat in featured_categories %}
+        <div class="col">
+          <a href="{{ url_for('marketplace', category=cat.name) }}" class="category-tile text-decoration-none">
+            <div class="category-thumb">
+              <img src="{{ url_for('static', filename=cat.image) }}" alt="{{ cat.name }}">
+            </div>
+            <div class="fw-semibold small text-dark" style="line-height: 1.3;">{{ cat.name }}</div>
+            <span class="text-muted-earth" style="font-size: 0.74rem;">{{ cat.count }} craft{{ 's' if cat.count != 1 else '' }}</span>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Products -->
+<section class="section-pad bg-ivory border-top border-bottom">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+      <div>
+        <span class="section-kicker">Handmade Editions</span>
+        <h2 class="section-heading mb-0">Featured Products</h2>
+      </div>
+      <a href="{{ url_for('marketplace') }}" class="btn btn-outline-sage btn-sm">
+        Browse Full Marketplace
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% for prod in featured_products %}
+        <div class="col-sm-6 col-lg-3">
+          <div class="craft-card h-100 d-flex flex-column">
+            <div class="craft-img-wrap">
+              <img src="{{ url_for('static', filename=prod.image) }}" alt="{{ prod.product_name }}">
+              <span class="craft-category-pill">{{ prod.category }}</span>
+            </div>
+            <div class="p-3 d-flex flex-column flex-grow-1">
+              <div class="small text-muted-earth mb-1">
+                <i class="fa-solid fa-location-dot text-terracotta me-1"></i>{{ prod.artisan_location }}
+              </div>
+              <h3 class="h6 fw-bold mb-1">{{ prod.product_name }}</h3>
+              <p class="small text-muted-earth mb-2">by {{ prod.artisan_name }}</p>
+              <p class="small text-muted-earth mb-3 flex-grow-1">
+                {{ prod.description[:82] }}{% if prod.description|length > 82 %}...{% endif %}
+              </p>
+              <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+                <span class="price-tag">&#8377;{{ "%.0f"|format(prod.price) }}</span>
+                <a href="{{ url_for('product_details', product_id=prod.product_id) }}" class="btn btn-sage btn-sm px-3">
+                  View Details
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Meet Our Artisans -->
+<section class="section-pad">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+      <div>
+        <span class="section-kicker">Know Your Artisan</span>
+        <h2 class="section-heading mb-0">Meet Our Artisans</h2>
+      </div>
+      <a href="{{ url_for('artisans') }}" class="fw-semibold small">
+        Explore all artisan stories <i class="fa-solid fa-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% for artisan in featured_artisans %}
+        <div class="col-md-6 col-lg-3">
+          <div class="surface-card p-4 h-100 text-center d-flex flex-column align-items-center">
+            <img src="{{ url_for('static', filename=artisan.profile_image) }}" alt="{{ artisan.name }}" class="artisan-avatar mb-3">
+            <h3 class="h5 fw-bold mb-1">{{ artisan.name }}</h3>
+            <div class="small text-terracotta fw-semibold mb-1">{{ artisan.craft_type }}</div>
+            <div class="small text-muted-earth mb-3">
+              <i class="fa-solid fa-map-pin me-1"></i>{{ artisan.location }}
+            </div>
+            <p class="small text-muted-earth flex-grow-1 mb-3">
+              {{ artisan.biography[:105] }}{% if artisan.biography|length > 105 %}...{% endif %}
+            </p>
+            <a href="{{ url_for('artisan_profile', artisan_id=artisan.artisan_id) }}" class="btn btn-outline-sage btn-sm w-100">
+              View {{ artisan.product_count }} Craft{{ 's' if artisan.product_count != 1 else '' }}
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Why Choose EVERLOOM -->
+<section class="section-pad bg-ivory border-top border-bottom">
+  <div class="container">
+    <div class="text-center max-w-600 mx-auto mb-5">
+      <span class="section-kicker">Social &amp; Community Responsibility</span>
+      <h2 class="section-heading">Why Choose EVERLOOM</h2>
+      <p class="text-muted-earth mx-auto" style="max-width: 620px;">
+        Behind every handmade product is a skilled artisan, a cultural tradition and a story worth preserving.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon mb-3"><i class="fa-solid fa-hand-holding-heart"></i></div>
+          <h3 class="h5 fw-bold">Empower Local Artisans</h3>
+          <p class="small text-muted-earth mb-0">
+            Artisans list and price their own crafts directly, eliminating exploitative middlemen layers.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon accent mb-3"><i class="fa-solid fa-landmark"></i></div>
+          <h3 class="h5 fw-bold">Preserve Heritage</h3>
+          <p class="small text-muted-earth mb-0">
+            Every purchase sustains centuries-old Indian craft lineages like Pattachitra, Dokra, and Blue Pottery.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon mb-3"><i class="fa-solid fa-seedling"></i></div>
+          <h3 class="h5 fw-bold">Sustainable Materials</h3>
+          <p class="small text-muted-earth mb-0">
+            Natural vegetable dyes, riverine bamboo, terracotta clay, and organic hand-spun fibers.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon accent mb-3"><i class="fa-solid fa-shield-check"></i></div>
+          <h3 class="h5 fw-bold">Verified Craftsmanship</h3>
+          <p class="small text-muted-earth mb-0">
+            Administrators verify every artisan registration to ensure genuine handmade provenance.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Traditional Craft Heritage (Regional Discovery) -->
+<section class="section-pad">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+      <div>
+        <span class="section-kicker">Regional Craft Discovery</span>
+        <h2 class="section-heading mb-0">Traditional Craft Heritage of India</h2>
+      </div>
+      <a href="{{ url_for('about') }}#regional-crafts" class="fw-semibold small">
+        Explore regional map &amp; fair trade <i class="fa-solid fa-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% for rc in regional_crafts %}
+        <div class="col-md-6 col-lg-4">
+          <div class="craft-card h-100 d-flex flex-column">
+            <div class="craft-img-wrap" style="aspect-ratio: 16/10;">
+              <img src="{{ url_for('static', filename=rc.image) }}" alt="{{ rc.craft_name }}">
+            </div>
+            <div class="p-3 d-flex flex-column flex-grow-1">
+              <div class="mb-2">
+                <span class="region-badge">
+                  <i class="fa-solid fa-compass"></i>{{ rc.region }} &ndash; {{ rc.city }}
+                </span>
+              </div>
+              <h3 class="h5 fw-bold mb-2">{{ rc.craft_name }}</h3>
+              <p class="small text-muted-earth flex-grow-1 mb-3">{{ rc.description }}</p>
+              <a href="{{ url_for('marketplace', category=rc.category) }}" class="small fw-bold text-primary-sage">
+                Explore {{ rc.category }} <i class="fa-solid fa-arrow-right ms-1"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Artisan Join CTA -->
+<section class="container mb-4">
+  <div class="fair-trade-banner">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="badge bg-light text-primary-sage rounded-pill px-3 py-2 mb-3">For Skilled Artisans &amp; Craft Collectives</span>
+        <h2 class="display-6 fw-bold mb-2">Bring Your Craft Heritage Online</h2>
+        <p class="mb-0 text-light text-opacity-75">
+          Share your craft story, manage your handmade catalog, receive direct orders from patrons across India,
+          and grow with transparent fair-trade visibility.
+        </p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a href="{{ url_for('register', role='artisan') }}" class="btn btn-terracotta btn-lg px-4">
+          Join as an Artisan <i class="fa-solid fa-arrow-right ms-2"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

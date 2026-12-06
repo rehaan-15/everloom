@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Dashboard — EVERLOOM{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+      <div>
+        <span class="section-kicker">Patron Account</span>
+        <h1 class="section-heading mb-0">Welcome, {{ current_user.name }}</h1>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('marketplace') }}" class="btn btn-outline-sage btn-sm">Explore Marketplace</a>
+        <a href="{{ url_for('orders') }}" class="btn btn-sage btn-sm">All My Orders</a>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small text-muted-earth">Total Orders</span>
+            <span class="stat-icon"><i class="fa-solid fa-box"></i></span>
+          </div>
+          <div class="fs-3 fw-bold font-serif">{{ stats.total_orders }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small text-muted-earth">Active Deliveries</span>
+            <span class="stat-icon accent"><i class="fa-solid fa-truck-fast"></i></span>
+          </div>
+          <div class="fs-3 fw-bold font-serif">{{ stats.active_orders }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small text-muted-earth">Cart Items</span>
+            <span class="stat-icon"><i class="fa-solid fa-bag-shopping"></i></span>
+          </div>
+          <div class="fs-3 fw-bold font-serif">{{ cart_count }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small text-muted-earth">Artisan Support</span>
+            <span class="stat-icon accent"><i class="fa-solid fa-indian-rupee-sign"></i></span>
+          </div>
+          <div class="fs-3 fw-bold font-serif">&#8377;{{ "%.0f"|format(stats.total_spent) }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Profile & Account Management -->
+      <div class="col-lg-5">
+        <div class="surface-card p-4">
+          <h2 class="h5 fw-bold mb-3">Profile &amp; Delivery Settings</h2>
+          <form method="POST" action="{{ url_for('update_customer_profile') }}">
+            <div class="mb-3">
+              <label for="custName" class="form-label">Full Name</label>
+              <input type="text" id="custName" name="name" class="form-control" value="{{ current_user.name }}" required minlength="2">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-control bg-light" value="{{ current_user.email }}" readonly>
+            </div>
+            <div class="mb-3">
+              <label for="custPhone" class="form-label">Phone Number</label>
+              <input type="tel" id="custPhone" name="phone" class="form-control" value="{{ current_user.phone }}" required>
+            </div>
+            <div class="mb-3">
+              <label for="custAddress" class="form-label">Default Delivery Address</label>
+              <textarea id="custAddress" name="address" rows="3" class="form-control" required minlength="5">{{ current_user.address }}</textarea>
+            </div>
+            <div class="mb-3">
+              <label for="custNewPw" class="form-label">New Password (optional)</label>
+              <input type="password" id="custNewPw" name="new_password" class="form-control" minlength="6" placeholder="Leave blank to keep current password">
+            </div>
+            <button type="submit" class="btn btn-sage w-100">Save Changes</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Recent Orders & Cart Preview -->
+      <div class="col-lg-7">
+        <div class="surface-card p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0">Recent Orders</h2>
+            <a href="{{ url_for('orders') }}" class="small fw-semibold">View Full History</a>
+          </div>
+          {% if recent_orders %}
+            <div class="table-responsive">
+              <table class="table table-ivory align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Order</th>
+                    <th>Date</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for ord in recent_orders %}
+                    <tr>
+                      <td class="fw-bold">#{{ ord.order_id }}</td>
+                      <td class="small text-muted-earth">{{ ord.order_date[:10] }}</td>
+                      <td>{{ ord.item_count }}</td>
+                      <td class="fw-semibold">&#8377;{{ "%.2f"|format(ord.total_amount) }}</td>
+                      <td><span class="status-pill status-{{ ord.order_status.lower() }}">{{ ord.order_status }}</span></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="small text-muted-earth mb-0">You haven't placed any orders yet.</p>
+          {% endif %}
+        </div>
+
+        <div class="surface-card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0">Shopping Cart Snapshot</h2>
+            <a href="{{ url_for('cart') }}" class="small fw-semibold">Manage Cart</a>
+          </div>
+          {% if cart_items %}
+            <div class="d-flex flex-column gap-2 mb-3">
+              {% for ci in cart_items[:3] %}
+                <div class="d-flex justify-content-between align-items-center small p-2 rounded-3 bg-cream border">
+                  <span><strong>{{ ci.product_name }}</strong> &times; {{ ci.quantity }}</span>
+                  <span class="fw-bold text-primary-sage">&#8377;{{ "%.2f"|format(ci.subtotal) }}</span>
+                </div>
+              {% endfor %}
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="fw-bold">Total: &#8377;{{ "%.2f"|format(cart_total) }}</span>
+              <a href="{{ url_for('checkout') }}" class="btn btn-terracotta btn-sm px-3">Proceed to Checkout</a>
+            </div>
+          {% else %}
+            <p class="small text-muted-earth mb-0">Your cart is empty. Discover handmade items in the marketplace.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

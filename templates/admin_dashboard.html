@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard — EVERLOOM{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+      <div>
+        <span class="section-kicker">Platform Governance</span>
+        <h1 class="section-heading mb-0">EVERLOOM Administrator Dashboard</h1>
+      </div>
+      <a href="{{ url_for('marketplace') }}" class="btn btn-outline-sage btn-sm">View Live Marketplace</a>
+    </div>
+
+    <!-- Summary Metrics -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-card">
+          <div class="small text-muted-earth mb-1">Customers</div>
+          <div class="fs-3 fw-bold font-serif text-primary-sage">{{ stats.total_customers }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-card">
+          <div class="small text-muted-earth mb-1">Total Artisans</div>
+          <div class="fs-3 fw-bold font-serif text-primary-sage">{{ stats.total_artisans }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-card border-warning">
+          <div class="small text-muted-earth mb-1">Pending Artisans</div>
+          <div class="fs-3 fw-bold font-serif text-terracotta">{{ stats.pending_artisans }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-card">
+          <div class="small text-muted-earth mb-1">Products</div>
+          <div class="fs-3 fw-bold font-serif text-primary-sage">{{ stats.total_products }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-card">
+          <div class="small text-muted-earth mb-1">Orders</div>
+          <div class="fs-3 fw-bold font-serif text-primary-sage">{{ stats.total_orders }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-card">
+          <div class="small text-muted-earth mb-1">Craft GMV</div>
+          <div class="fs-4 fw-bold font-serif text-primary-sage">&#8377;{{ "%.0f"|format(stats.total_revenue) }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Artisan Approvals Queue -->
+    <div class="surface-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">
+          <i class="fa-solid fa-user-check text-terracotta me-2"></i>Pending Artisan Registrations ({{ pending_artisans|length }})
+        </h2>
+      </div>
+      {% if pending_artisans %}
+        <div class="row g-3">
+          {% for pa in pending_artisans %}
+            <div class="col-lg-6">
+              <div class="p-3 rounded-4 bg-cream border h-100 d-flex flex-column justify-content-between gap-3">
+                <div class="d-flex gap-3">
+                  <img src="{{ url_for('static', filename=pa.profile_image) }}" alt="{{ pa.name }}" class="artisan-avatar" style="width: 64px; height: 64px;">
+                  <div>
+                    <div class="fw-bold">{{ pa.name }}</div>
+                    <div class="small text-terracotta fw-semibold">{{ pa.craft_type }} &bull; {{ pa.location }}</div>
+                    <div class="small text-muted-earth">{{ pa.email }} &bull; {{ pa.phone }}</div>
+                    <p class="small text-muted-earth mt-2 mb-0">{{ pa.biography }}</p>
+                  </div>
+                </div>
+                <div class="d-flex gap-2 justify-content-end pt-2 border-top">
+                  <form method="POST" action="{{ url_for('admin_update_artisan_status', artisan_id=pa.artisan_id) }}">
+                    <input type="hidden" name="approval_status" value="approved">
+                    <button type="submit" class="btn btn-sage btn-sm px-3">
+                      <i class="fa-solid fa-check me-1"></i>Approve Artisan
+                    </button>
+                  </form>
+                  <form method="POST" action="{{ url_for('admin_update_artisan_status', artisan_id=pa.artisan_id) }}">
+                    <input type="hidden" name="approval_status" value="rejected">
+                    <button type="submit" class="btn btn-outline-danger btn-sm px-3 rounded-pill">
+                      <i class="fa-solid fa-xmark me-1"></i>Reject
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-muted-earth mb-0">No pending artisan registrations right now.</p>
+      {% endif %}
+    </div>
+
+    <!-- Management Tabs -->
+    <ul class="nav nav-pills mb-3 gap-2" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="btn btn-outline-sage active" data-bs-toggle="pill" data-bs-target="#adminArtisans" type="button">Artisans ({{ all_artisans|length }})</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="btn btn-outline-sage" data-bs-toggle="pill" data-bs-target="#adminCustomers" type="button">Customers ({{ customers|length }})</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="btn btn-outline-sage" data-bs-toggle="pill" data-bs-target="#adminProducts" type="button">Products ({{ products|length }})</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="btn btn-outline-sage" data-bs-toggle="pill" data-bs-target="#adminOrders" type="button">Orders ({{ orders|length }})</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="btn btn-outline-sage" data-bs-toggle="pill" data-bs-target="#adminActivity" type="button">Platform Activity</button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- Manage Artisans -->
+      <div class="tab-pane fade show active" id="adminArtisans">
+        <div class="surface-card p-4 table-responsive">
+          <table class="table table-ivory align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Artisan</th>
+                <th>Location &amp; Craft</th>
+                <th>Products</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for art in all_artisans %}
+                <tr>
+                  <td>
+                    <div class="fw-bold small">{{ art.name }}</div>
+                    <div class="text-muted-earth" style="font-size: 0.76rem;">{{ art.email }}</div>
+                  </td>
+                  <td class="small">{{ art.location }} &bull; {{ art.craft_type }}</td>
+                  <td class="small">{{ art.product_count }}</td>
+                  <td><span class="status-pill status-{{ art.approval_status }}">{{ art.approval_status|capitalize }}</span></td>
+                  <td class="text-end">
+                    <div class="d-inline-flex gap-1">
+                      {% if art.approval_status != 'approved' %}
+                        <form method="POST" action="{{ url_for('admin_update_artisan_status', artisan_id=art.artisan_id) }}">
+                          <input type="hidden" name="approval_status" value="approved">
+                          <button type="submit" class="btn btn-sage btn-sm">Approve</button>
+                        </form>
+                      {% endif %}
+                      {% if art.approval_status != 'rejected' %}
+                        <form method="POST" action="{{ url_for('admin_update_artisan_status', artisan_id=art.artisan_id) }}">
+                          <input type="hidden" name="approval_status" value="rejected">
+                          <button type="submit" class="btn btn-outline-warning btn-sm rounded-pill">Reject</button>
+                        </form>
+                      {% endif %}
+                      <form method="POST" action="{{ url_for('admin_delete_user', user_id=art.user_id) }}" onsubmit="return confirm('Remove artisan {{ art.name }} and all their products?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Manage Customers -->
+      <div class="tab-pane fade" id="adminCustomers">
+        <div class="surface-card p-4 table-responsive">
+          <table class="table table-ivory align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Contact</th>
+                <th>Orders</th>
+                <th>Total Spent</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cust in customers %}
+                <tr>
+                  <td>
+                    <div class="fw-bold small">{{ cust.name }}</div>
+                    <div class="text-muted-earth" style="font-size: 0.76rem;">{{ cust.address }}</div>
+                  </td>
+                  <td class="small">
+                    <div>{{ cust.email }}</div>
+                    <div class="text-muted-earth">{{ cust.phone }}</div>
+                  </td>
+                  <td class="small">{{ cust.order_count }}</td>
+                  <td class="fw-semibold">&#8377;{{ "%.2f"|format(cust.total_spent) }}</td>
+                  <td class="text-end">
+                    <form method="POST" action="{{ url_for('admin_delete_user', user_id=cust.user_id) }}" onsubmit="return confirm('Delete customer {{ cust.name }}?');">
+                      <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Manage Products -->
+      <div class="tab-pane fade" id="adminProducts">
+        <div class="surface-card p-4 table-responsive">
+          <table class="table table-ivory align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Artisan</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th class="text-end">Moderation</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for prod in products %}
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <img src="{{ url_for('static', filename=prod.image) }}" alt="{{ prod.product_name }}" class="rounded-2 border" style="width: 44px; height: 44px; object-fit: cover;">
+                      <a href="{{ url_for('product_details', product_id=prod.product_id) }}" class="fw-bold small">{{ prod.product_name }}</a>
+                    </div>
+                  </td>
+                  <td class="small">{{ prod.artisan_name }} ({{ prod.artisan_location }})</td>
+                  <td class="small">{{ prod.category }}</td>
+                  <td class="fw-semibold">&#8377;{{ "%.2f"|format(prod.price) }}</td>
+                  <td class="small">{{ prod.stock }}</td>
+                  <td class="text-end">
+                    <form method="POST" action="{{ url_for('admin_delete_product', product_id=prod.product_id) }}" onsubmit="return confirm('Remove {{ prod.product_name }} from marketplace?');">
+                      <button type="submit" class="btn btn-outline-danger btn-sm">Remove Product</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Manage Orders -->
+      <div class="tab-pane fade" id="adminOrders">
+        <div class="surface-card p-4 table-responsive">
+          <table class="table table-ivory align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for ord in orders %}
+                <tr>
+                  <td class="fw-bold">#{{ ord.order_id }}</td>
+                  <td>
+                    <div class="small fw-semibold">{{ ord.customer_name }}</div>
+                    <div class="text-muted-earth" style="font-size: 0.74rem;">{{ ord.customer_email }}</div>
+                  </td>
+                  <td class="small">{{ ord.item_count }}</td>
+                  <td class="fw-semibold">&#8377;{{ "%.2f"|format(ord.total_amount) }}</td>
+                  <td class="small text-muted-earth">{{ ord.order_date[:10] }}</td>
+                  <td>
+                    <form method="POST" action="{{ url_for('admin_update_order_status', order_id=ord.order_id) }}" class="d-flex gap-2 align-items-center">
+                      <select name="order_status" class="form-select form-select-sm" style="width: 140px;">
+                        {% for st in order_statuses %}
+                          <option value="{{ st }}" {% if ord.order_status == st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn btn-sage btn-sm">Save</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Platform Activity -->
+      <div class="tab-pane fade" id="adminActivity">
+        <div class="surface-card p-4">
+          <h2 class="h5 fw-bold mb-3">Recent Platform Activity</h2>
+          <div class="d-flex flex-column gap-2">
+            {% for act in recent_activities %}
+              <div class="p-3 rounded-3 bg-cream border d-flex justify-content-between align-items-center">
+                <div class="small">
+                  <i class="fa-solid {% if act.kind == 'order' %}fa-bag-shopping text-terracotta{% else %}fa-user-plus text-primary-sage{% endif %} me-2"></i>
+                  {{ act.description }}
+                </div>
+                <span class="text-muted-earth" style="font-size: 0.75rem;">{{ act.timestamp }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

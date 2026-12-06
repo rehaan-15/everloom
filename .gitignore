@@ -1,0 +1,22 @@
+# Python / Flask
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+instance/
+.pytest_cache/
+
+# SQLite database & user uploads (keep sample images in static/images/)
+database/*.db
+database/*.db-journal
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Environment & IDE
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

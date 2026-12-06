@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Marketplace — EVERLOOM{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+    <div class="row align-items-end mb-4 g-3">
+      <div class="col-lg-7">
+        <span class="section-kicker">Handmade &amp; Ethically Sourced</span>
+        <h1 class="section-heading mb-1">Artisan Marketplace</h1>
+        <p class="text-muted-earth mb-0">
+          Browse authentic crafts directly created by verified local artisans across India.
+        </p>
+      </div>
+      <div class="col-lg-5 text-lg-end">
+        <span class="badge rounded-pill bg-ivory text-dark border px-3 py-2">
+          Showing {{ products|length }} handcrafted item{{ 's' if products|length != 1 else '' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Search, Filter & Sort Controls -->
+    <form method="GET" action="{{ url_for('marketplace') }}" class="surface-card p-3 p-md-4 mb-4">
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-lg-4">
+          <label for="marketSearch" class="form-label small">Search Crafts, Regions or Artisans</label>
+          <div class="input-group">
+            <span class="input-group-text bg-white border-end-0 text-muted-earth">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+            <input type="text" id="marketSearch" name="q" value="{{ search_query }}" class="form-control border-start-0" placeholder="e.g., pottery, Pashmina, Jaipur, bamboo...">
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+          <label for="marketCategory" class="form-label small">Category</label>
+          <select id="marketCategory" name="category" class="form-select">
+            <option value="">All Categories</option>
+            {% for cat in all_categories %}
+              <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+          <label for="marketSort" class="form-label small">Sort By</label>
+          <select id="marketSort" name="sort" class="form-select">
+            <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest</option>
+            <option value="price_asc" {% if selected_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if selected_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          </select>
+        </div>
+
+        <div class="col-12 col-lg-2 d-flex gap-2">
+          <button type="submit" class="btn btn-sage px-3 flex-grow-1">Apply</button>
+          {% if search_query or selected_category or selected_region or selected_sort != 'newest' %}
+            <a href="{{ url_for('marketplace') }}" class="btn btn-outline-sage px-3 flex-shrink-0" title="Clear Filters">
+              <i class="fa-solid fa-rotate-left"></i>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Quick Category Filter Chips -->
+      <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
+        <a href="{{ url_for('marketplace', q=search_query, sort=selected_sort) }}"
+           class="btn btn-sm rounded-pill {% if not selected_category %}btn-sage{% else %}btn-outline-sage{% endif %}">
+          All
+        </a>
+        {% for cat in all_categories %}
+          <a href="{{ url_for('marketplace', category=cat, q=search_query, sort=selected_sort) }}"
+             class="btn btn-sm rounded-pill {% if selected_category == cat %}btn-sage{% else %}btn-outline-sage{% endif %}">
+            {{ cat }}
+          </a>
+        {% endfor %}
+      </div>
+    </form>
+
+    <!-- Product Grid -->
+    {% if products %}
+      <div class="row g-4">
+        {% for prod in products %}
+          <div class="col-sm-6 col-lg-4 col-xl-3">
+            <div class="craft-card h-100 d-flex flex-column">
+              <div class="craft-img-wrap">
+                <img src="{{ url_for('static', filename=prod.image) }}" alt="{{ prod.product_name }}">
+                <span class="craft-category-pill">{{ prod.category }}</span>
+                {% if prod.stock <= 0 %}
+                  <span class="stock-pill bg-danger text-white">Out of Stock</span>
+                {% elif prod.stock <= 5 %}
+                  <span class="stock-pill bg-warning text-dark">Only {{ prod.stock }} left</span>
+                {% endif %}
+              </div>
+              <div class="p-3 d-flex flex-column flex-grow-1">
+                <div class="d-flex justify-content-between align-items-center small text-muted-earth mb-1">
+                  <span><i class="fa-solid fa-location-dot text-terracotta me-1"></i>{{ prod.artisan_location }}</span>
+                  {% if prod.review_count > 0 %}
+                    <span><i class="fa-solid fa-star text-warning me-1"></i>{{ "%.1f"|format(prod.avg_rating) }}</span>
+                  {% endif %}
+                </div>
+                <h2 class="h6 fw-bold mb-1">{{ prod.product_name }}</h2>
+                <p class="small text-muted-earth mb-2">
+                  By <a href="{{ url_for('artisan_profile', artisan_id=prod.artisan_id) }}" class="fw-semibold">{{ prod.artisan_name }}</a>
+                </p>
+                <p class="small text-muted-earth flex-grow-1 mb-3">
+                  {{ prod.description[:88] }}{% if prod.description|length > 88 %}...{% endif %}
+                </p>
+                <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+                  <span class="price-tag">&#8377;{{ "%.2f"|format(prod.price) }}</span>
+                  <a href="{{ url_for('product_details', product_id=prod.product_id) }}" class="btn btn-sage btn-sm px-3">
+                    View Details
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="surface-card p-5 text-center">
+        <i class="fa-solid fa-magnifying-glass fs-1 text-muted-earth mb-3"></i>
+        <h3 class="h4 fw-bold">No matching crafts found</h3>
+        <p class="text-muted-earth mb-3">
+          Try clearing your filters or searching for another traditional craft, region, or artisan.
+        </p>
+        <a href="{{ url_for('marketplace') }}" class="btn btn-sage">Reset Marketplace Filters</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

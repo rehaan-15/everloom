@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.product_name }} — EVERLOOM{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('marketplace') }}">Marketplace</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('marketplace', category=product.category) }}">{{ product.category }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ product.product_name }}</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4 g-lg-5 align-items-start">
+      <!-- Large Product Image -->
+      <div class="col-lg-6">
+        <img src="{{ url_for('static', filename=product.image) }}" alt="{{ product.product_name }}" class="product-detail-img">
+      </div>
+
+      <!-- Product Details & Purchase Box -->
+      <div class="col-lg-6">
+        <div class="surface-card p-4 p-lg-4">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <span class="badge rounded-pill bg-sage px-3 py-2">{{ product.category }}</span>
+            {% if product.stock > 0 %}
+              <span class="status-pill status-approved">
+                <i class="fa-solid fa-check me-1"></i>In Stock ({{ product.stock }} available)
+              </span>
+            {% else %}
+              <span class="status-pill status-cancelled">
+                <i class="fa-solid fa-xmark me-1"></i>Out of Stock
+              </span>
+            {% endif %}
+          </div>
+
+          <h1 class="h2 fw-bold mt-2 mb-2">{{ product.product_name }}</h1>
+
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="fs-3 fw-bold text-primary-sage">&#8377;{{ "%.2f"|format(product.price) }}</span>
+            {% if reviews %}
+              <span class="small text-muted-earth">
+                <i class="fa-solid fa-star text-warning me-1"></i>
+                <strong>{{ "%.1f"|format(avg_rating) }}</strong> ({{ reviews|length }} review{{ 's' if reviews|length != 1 else '' }})
+              </span>
+            {% endif %}
+          </div>
+
+          <p class="text-muted-earth mb-4">{{ product.description }}</p>
+
+          <!-- Craft Origin & Artisan Summary -->
+          <div class="p-3 rounded-4 bg-cream border mb-4">
+            <div class="d-flex align-items-center gap-3">
+              <img src="{{ url_for('static', filename=product.artisan_image) }}" alt="{{ product.artisan_name }}" class="artisan-avatar" style="width: 64px; height: 64px;">
+              <div>
+                <div class="small text-terracotta fw-bold text-uppercase" style="font-size: 0.72rem;">Craft Origin &amp; Maker</div>
+                <div class="fw-bold">
+                  <a href="{{ url_for('artisan_profile', artisan_id=product.artisan_id) }}">{{ product.artisan_name }}</a>
+                </div>
+                <div class="small text-muted-earth">
+                  <i class="fa-solid fa-location-dot me-1"></i>{{ product.artisan_location }} &bull; {{ product.craft_type }}
+                </div>
+              </div>
+            </div>
+            <p class="small text-muted-earth mt-2 mb-0">{{ product.artisan_bio }}</p>
+          </div>
+
+          <!-- Purchase Form -->
+          {% if product.stock > 0 %}
+            <form method="POST" action="{{ url_for('add_to_cart', product_id=product.product_id) }}">
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <label for="detailQty" class="form-label mb-0">Quantity:</label>
+                <div class="input-group qty-stepper" style="max-width: 145px;">
+                  <button type="button" class="btn btn-outline-secondary" data-qty-dec aria-label="Decrease quantity">-</button>
+                  <input type="number" id="detailQty" name="quantity" class="form-control text-center" value="1" min="1" max="{{ product.stock }}">
+                  <button type="button" class="btn btn-outline-secondary" data-qty-inc aria-label="Increase quantity">+</button>
+                </div>
+              </div>
+
+              <div class="d-flex flex-column flex-sm-row gap-2">
+                <button type="submit" name="action" value="add" class="btn btn-outline-sage btn-lg flex-fill">
+                  <i class="fa-solid fa-cart-plus me-2"></i>Add to Cart
+                </button>
+                <button type="submit" name="action" value="buy_now" class="btn btn-sage btn-lg flex-fill">
+                  <i class="fa-solid fa-bolt me-2"></i>Buy Now
+                </button>
+              </div>
+            </form>
+          {% else %}
+            <div class="alert alert-warning mb-0 rounded-3">
+              This handcrafted piece is currently sold out. Explore more creations by
+              <a href="{{ url_for('artisan_profile', artisan_id=product.artisan_id) }}" class="fw-bold">{{ product.artisan_name }}</a>.
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Customer Reviews Section -->
+    <div class="row g-4 mt-4">
+      <div class="col-lg-7">
+        <div class="surface-card p-4">
+          <h2 class="h4 fw-bold mb-3">Patron Reviews ({{ reviews|length }})</h2>
+          {% if reviews %}
+            <div class="d-flex flex-column gap-3">
+              {% for rev in reviews %}
+                <div class="p-3 rounded-3 bg-cream border">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <strong>{{ rev.customer_name }}</strong>
+                    <span class="text-warning small">
+                      {% for i in range(rev.rating) %}<i class="fa-solid fa-star"></i>{% endfor %}
+                      {% for i in range(5 - rev.rating) %}<i class="fa-regular fa-star"></i>{% endfor %}
+                    </span>
+                  </div>
+                  <p class="small text-muted-earth mb-0">{{ rev.comment }}</p>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-muted-earth mb-0">No reviews yet. Be the first customer to review this craft!</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="surface-card p-4">
+          <h3 class="h5 fw-bold mb-3">
+            {% if existing_user_review %}Update Your Review{% else %}Write a Review{% endif %}
+          </h3>
+          {% if current_user and current_user.role == 'customer' %}
+            <form method="POST" action="{{ url_for('submit_review', product_id=product.product_id) }}">
+              <div class="mb-3">
+                <label for="reviewRating" class="form-label">Rating</label>
+                <select id="reviewRating" name="rating" class="form-select" required>
+                  {% for stars in [5, 4, 3, 2, 1] %}
+                    <option value="{{ stars }}" {% if existing_user_review and existing_user_review.rating == stars %}selected{% endif %}>
+                      {{ stars }} Star{{ 's' if stars > 1 else '' }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="reviewComment" class="form-label">Your Experience</label>
+                <textarea id="reviewComment" name="comment" rows="3" class="form-control" minlength="5" maxlength="1000" required placeholder="Share your thoughts on craftsmanship, finish, and packaging...">{{ existing_user_review.comment if existing_user_review else '' }}</textarea>
+              </div>
+              <button type="submit" class="btn btn-sage w-100">Submit Review</button>
+            </form>
+          {% elif current_user %}
+            <p class="small text-muted-earth mb-0">Only customer accounts can submit product reviews.</p>
+          {% else %}
+            <p class="small text-muted-earth mb-3">Log in with a customer account to leave a rating and review.</p>
+            <a href="{{ url_for('login', next=request.path) }}" class="btn btn-outline-sage w-100">Log In to Review</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Crafts -->
+    {% if related_products %}
+      <div class="mt-5">
+        <h2 class="h4 fw-bold mb-3">More Related Handicrafts</h2>
+        <div class="row g-4">
+          {% for rp in related_products %}
+            <div class="col-sm-6 col-lg-3">
+              <div class="craft-card h-100 d-flex flex-column">
+                <div class="craft-img-wrap">
+                  <img src="{{ url_for('static', filename=rp.image) }}" alt="{{ rp.product_name }}">
+                  <span class="craft-category-pill">{{ rp.category }}</span>
+                </div>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                  <h3 class="h6 fw-bold mb-1">{{ rp.product_name }}</h3>
+                  <p class="small text-muted-earth mb-3">{{ rp.artisan_name }} &bull; {{ rp.artisan_location }}</p>
+                  <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
+                    <span class="price-tag">&#8377;{{ "%.0f"|format(rp.price) }}</span>
+                    <a href="{{ url_for('product_details', product_id=rp.product_id) }}" class="btn btn-outline-sage btn-sm">View Details</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

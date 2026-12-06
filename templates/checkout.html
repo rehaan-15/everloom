@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout — EVERLOOM{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="mb-4">
+      <span class="section-kicker">Simulated Fair-Trade Checkout</span>
+      <h1 class="section-heading mb-1">Confirm Your Order</h1>
+      <p class="small text-muted-earth mb-0">
+        Demo checkout mode for college SCR evaluation — no real financial transaction is processed.
+      </p>
+    </div>
+
+    <form method="POST" action="{{ url_for('checkout') }}">
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="surface-card p-4 mb-4">
+            <h2 class="h5 fw-bold mb-3">1. Delivery Details</h2>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Recipient Name</label>
+                <input type="text" class="form-control bg-light" value="{{ current_user.name }}" readonly>
+              </div>
+              <div class="col-md-6">
+                <label for="checkoutPhone" class="form-label">Contact Phone *</label>
+                <input type="tel" id="checkoutPhone" name="phone" class="form-control" value="{{ current_user.phone }}" required>
+              </div>
+              <div class="col-12">
+                <label for="checkoutAddress" class="form-label">Shipping Address *</label>
+                <textarea id="checkoutAddress" name="address" rows="3" class="form-control" required minlength="5">{{ current_user.address }}</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-card p-4">
+            <h2 class="h5 fw-bold mb-3">2. Payment Method (Simulated)</h2>
+            <div class="d-flex flex-column gap-2">
+              <label class="p-3 rounded-3 border bg-cream d-flex align-items-center gap-3 cursor-pointer">
+                <input type="radio" name="payment_method" value="Cash on Delivery" class="form-check-input m-0" checked>
+                <div>
+                  <div class="fw-semibold small">Cash on Delivery (COD)</div>
+                  <div class="text-muted-earth" style="font-size: 0.78rem;">Pay upon receiving your handmade craft parcel.</div>
+                </div>
+              </label>
+
+              <label class="p-3 rounded-3 border bg-cream d-flex align-items-center gap-3 cursor-pointer">
+                <input type="radio" name="payment_method" value="Simulated UPI" class="form-check-input m-0">
+                <div>
+                  <div class="fw-semibold small">Simulated UPI Transfer</div>
+                  <div class="text-muted-earth" style="font-size: 0.78rem;">Instant order confirmation demo without external gateway.</div>
+                </div>
+              </label>
+
+              <label class="p-3 rounded-3 border bg-cream d-flex align-items-center gap-3 cursor-pointer">
+                <input type="radio" name="payment_method" value="Demo Card Payment" class="form-check-input m-0">
+                <div>
+                  <div class="fw-semibold small">Demo Card Checkout</div>
+                  <div class="text-muted-earth" style="font-size: 0.78rem;">Simulated card authorization for educational demonstration.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="surface-card p-4">
+            <h2 class="h5 fw-bold mb-3">Order Items ({{ cart_items|length }})</h2>
+            <div class="d-flex flex-column gap-3 mb-3">
+              {% for item in cart_items %}
+                <div class="d-flex align-items-center justify-content-between gap-2 pb-2 border-bottom">
+                  <div class="d-flex align-items-center gap-2">
+                    <img src="{{ url_for('static', filename=item.image) }}" alt="{{ item.product_name }}" class="rounded-2 border" style="width: 48px; height: 48px; object-fit: cover;">
+                    <div>
+                      <div class="small fw-bold">{{ item.product_name }}</div>
+                      <div class="text-muted-earth" style="font-size: 0.76rem;">
+                        Qty: {{ item.quantity }} &times; &#8377;{{ "%.2f"|format(item.price) }}
+                      </div>
+                    </div>
+                  </div>
+                  <span class="fw-semibold small">&#8377;{{ "%.2f"|format(item.subtotal) }}</span>
+                </div>
+              {% endfor %}
+            </div>
+
+            <div class="d-flex justify-content-between small mb-2">
+              <span class="text-muted-earth">Eco-Friendly Craft Packaging</span>
+              <span class="text-primary-sage fw-semibold">Included</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top mb-4">
+              <span class="fw-bold">Total Amount</span>
+              <span class="fs-4 fw-bold text-primary-sage">&#8377;{{ "%.2f"|format(grand_total) }}</span>
+            </div>
+
+            <button type="submit" class="btn btn-sage w-100 py-2 fs-6" {% if stock_issues %}disabled{% endif %}>
+              <i class="fa-solid fa-lock me-2"></i>Place Order Now
+            </button>
+            <a href="{{ url_for('cart') }}" class="btn btn-link w-100 text-muted-earth small mt-2 text-decoration-none">
+              Return to Cart
+            </a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

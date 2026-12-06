@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Login — EVERLOOM{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-5">
+        <div class="surface-card p-4 p-md-5">
+          <div class="text-center mb-4">
+            <span class="brand-emblem mx-auto mb-3" style="width: 48px; height: 48px; font-size: 1.25rem;">
+              <i class="fa-solid fa-leaf"></i>
+            </span>
+            <h1 class="h3 fw-bold mb-1">Welcome Back</h1>
+            <p class="small text-muted-earth mb-0">Sign in to your EVERLOOM account</p>
+          </div>
+
+          <form method="POST" action="{{ url_for('login') }}">
+            {% if request.args.get('next') %}
+              <input type="hidden" name="next" value="{{ request.args.get('next') }}">
+            {% endif %}
+
+            <div class="mb-3">
+              <label for="loginEmail" class="form-label">Email Address</label>
+              <input type="email" id="loginEmail" name="email" class="form-control" required autofocus placeholder="you@example.com">
+            </div>
+
+            <div class="mb-4">
+              <label for="loginPassword" class="form-label">Password</label>
+              <input type="password" id="loginPassword" name="password" class="form-control" required placeholder="Enter your password">
+            </div>
+
+            <button type="submit" class="btn btn-sage w-100 py-2 fs-6">
+              Sign In <i class="fa-solid fa-arrow-right ms-2"></i>
+            </button>
+          </form>
+
+          <hr class="my-4">
+
+          <div class="text-center small">
+            <span class="text-muted-earth">New to EVERLOOM?</span>
+            <div class="d-flex justify-content-center gap-3 mt-2">
+              <a href="{{ url_for('register', role='customer') }}" class="fw-semibold">Register as Customer</a>
+              <span class="text-muted-earth">&bull;</span>
+              <a href="{{ url_for('register', role='artisan') }}" class="fw-semibold text-terracotta">Become an Artisan</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

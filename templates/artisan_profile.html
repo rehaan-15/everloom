@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}{{ artisan.name }} — Know Your Artisan | EVERLOOM{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('artisans') }}">Explore Artisans</a></li>
+        <li class="breadcrumb-item active">{{ artisan.name }}</li>
+      </ol>
+    </nav>
+
+    <div class="surface-card p-4 p-lg-5 mb-5">
+      <div class="row g-4 align-items-center">
+        <div class="col-md-3 text-center">
+          <img src="{{ url_for('static', filename=artisan.profile_image) }}" alt="{{ artisan.name }}" class="artisan-avatar-lg">
+        </div>
+        <div class="col-md-9">
+          <span class="region-badge mb-2"><i class="fa-solid fa-location-dot"></i>{{ artisan.location }}</span>
+          <h1 class="h2 fw-bold mb-1">{{ artisan.name }}</h1>
+          <div class="text-terracotta fw-semibold mb-3">Speciality: {{ artisan.craft_type }}</div>
+          <p class="text-muted-earth mb-3">{{ artisan.biography }}</p>
+          <div class="d-flex flex-wrap gap-3 small text-muted-earth">
+            <span><i class="fa-regular fa-envelope me-1 text-primary-sage"></i>{{ artisan.email }}</span>
+            <span><i class="fa-solid fa-phone me-1 text-primary-sage"></i>{{ artisan.phone }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="h4 fw-bold mb-4">Handcrafted Products by {{ artisan.name }} ({{ products|length }})</h2>
+
+    {% if products %}
+      <div class="row g-4">
+        {% for prod in products %}
+          <div class="col-sm-6 col-lg-3">
+            <div class="craft-card h-100 d-flex flex-column">
+              <div class="craft-img-wrap">
+                <img src="{{ url_for('static', filename=prod.image) }}" alt="{{ prod.product_name }}">
+                <span class="craft-category-pill">{{ prod.category }}</span>
+              </div>
+              <div class="p-3 d-flex flex-column flex-grow-1">
+                <h3 class="h6 fw-bold mb-1">{{ prod.product_name }}</h3>
+                <p class="small text-muted-earth flex-grow-1 mb-3">
+                  {{ prod.description[:84] }}{% if prod.description|length > 84 %}...{% endif %}
+                </p>
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                  <span class="price-tag">&#8377;{{ "%.2f"|format(prod.price) }}</span>
+                  <a href="{{ url_for('product_details', product_id=prod.product_id) }}" class="btn btn-sage btn-sm">View Details</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="surface-card p-4 text-center">
+        <p class="text-muted-earth mb-0">This artisan currently has no listed items.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

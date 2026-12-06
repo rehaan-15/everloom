@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Explore Artisans — Know Your Artisan | EVERLOOM{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row align-items-end mb-4 g-3">
+      <div class="col-lg-8">
+        <span class="section-kicker">Know Your Artisan</span>
+        <h1 class="section-heading mb-1">Meet the Makers Behind Every Craft</h1>
+        <p class="text-muted-earth mb-0">
+          Learn about the families, craft regions, and living traditions sustaining Indian handicrafts.
+        </p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a href="{{ url_for('register', role='artisan') }}" class="btn btn-terracotta btn-sm px-3">
+          Register as an Artisan
+        </a>
+      </div>
+    </div>
+
+    <!-- Search & Craft Filter -->
+    <form method="GET" action="{{ url_for('artisans') }}" class="surface-card p-3 p-md-4 mb-5">
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-lg-5">
+          <label class="form-label small">Search Artisans or Regions</label>
+          <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="e.g., Jaipur, Pashmina, Lakshman, Odisha...">
+        </div>
+        <div class="col-md-8 col-lg-4">
+          <label class="form-label small">Craft Speciality</label>
+          <select name="craft" class="form-select">
+            <option value="">All Crafts</option>
+            {% for cat in all_categories %}
+              <option value="{{ cat }}" {% if selected_craft == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4 col-lg-3 d-flex gap-2">
+          <button type="submit" class="btn btn-sage px-3 flex-grow-1">Filter</button>
+          {% if search_query or selected_craft %}
+            <a href="{{ url_for('artisans') }}" class="btn btn-outline-sage px-3 flex-shrink-0" title="Clear"><i class="fa-solid fa-rotate-left"></i></a>
+          {% endif %}
+        </div>
+      </div>
+    </form>
+
+    <!-- Artisans Showcase -->
+    {% if artisans %}
+      <div class="d-flex flex-column gap-4 mb-5">
+        {% for artisan in artisans %}
+          <div class="surface-card p-4">
+            <div class="row g-4 align-items-center">
+              <div class="col-md-3 text-center">
+                <img src="{{ url_for('static', filename=artisan.profile_image) }}" alt="{{ artisan.name }}" class="artisan-avatar-lg mb-2">
+                <h2 class="h5 fw-bold mb-1">{{ artisan.name }}</h2>
+                <div class="small text-terracotta fw-semibold">{{ artisan.craft_type }}</div>
+                <div class="small text-muted-earth"><i class="fa-solid fa-location-dot me-1"></i>{{ artisan.location }}</div>
+              </div>
+
+              <div class="col-md-9">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                  <span class="region-badge"><i class="fa-solid fa-hands-holding-circle"></i>Verified Craftsperson</span>
+                  <a href="{{ url_for('artisan_profile', artisan_id=artisan.artisan_id) }}" class="btn btn-outline-sage btn-sm">
+                    Open Full Artisan Profile
+                  </a>
+                </div>
+                <p class="text-muted-earth mb-3">{{ artisan.biography }}</p>
+                <div class="small text-muted-earth mb-3">
+                  <i class="fa-regular fa-envelope me-1"></i>{{ artisan.email }} &bull;
+                  <i class="fa-solid fa-phone ms-2 me-1"></i>{{ artisan.phone }}
+                </div>
+
+                {% set prods = artisan_products.get(artisan.artisan_id, []) %}
+                {% if prods %}
+                  <div class="small fw-bold text-primary-sage mb-2">Crafts Created by {{ artisan.name }}:</div>
+                  <div class="row g-2">
+                    {% for p in prods[:4] %}
+                      <div class="col-sm-6 col-lg-3">
+                        <a href="{{ url_for('product_details', product_id=p.product_id) }}" class="d-flex align-items-center gap-2 p-2 rounded-3 bg-cream border text-decoration-none">
+                          <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.product_name }}" class="rounded-2" style="width: 44px; height: 44px; object-fit: cover;">
+                          <div class="overflow-hidden">
+                            <div class="small fw-bold text-dark text-truncate">{{ p.product_name }}</div>
+                            <div class="text-primary-sage fw-semibold" style="font-size: 0.75rem;">&#8377;{{ "%.0f"|format(p.price) }}</div>
+                          </div>
+                        </a>
+                      </div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="surface-card p-5 text-center mb-5">
+        <h3 class="h5 fw-bold">No artisans matched your filter</h3>
+        <a href="{{ url_for('artisans') }}" class="btn btn-sage mt-2">View All Artisans</a>
+      </div>
+    {% endif %}
+
+    <!-- Regional Craft Discovery -->
+    <div class="mt-4">
+      <span class="section-kicker">Regional Craft Discovery</span>
+      <h2 class="section-heading mb-4">Crafts Across India's Cultural Clusters</h2>
+      <div class="row g-3">
+        {% for rc in regional_crafts %}
+          <div class="col-md-6 col-lg-4">
+            <div class="surface-card p-3 h-100">
+              <span class="region-badge mb-2">{{ rc.region }} &ndash; {{ rc.city }}</span>
+              <h3 class="h6 fw-bold mb-1">{{ rc.craft_name }}</h3>
+              <p class="small text-muted-earth mb-2">{{ rc.description }}</p>
+              <a href="{{ url_for('marketplace', category=rc.category) }}" class="small fw-bold">
+                Browse {{ rc.category }} <i class="fa-solid fa-arrow-right ms-1"></i>
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

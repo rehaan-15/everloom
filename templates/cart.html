@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart — EVERLOOM{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+      <div>
+        <span class="section-kicker">Direct Artisan Basket</span>
+        <h1 class="section-heading mb-0">Your Shopping Cart</h1>
+      </div>
+      <a href="{{ url_for('marketplace') }}" class="btn btn-outline-sage btn-sm">
+        <i class="fa-solid fa-arrow-left me-1"></i>Continue Browsing
+      </a>
+    </div>
+
+    {% if stock_issues %}
+      <div class="alert alert-warning rounded-4 border-0 shadow-sm mb-4">
+        <strong><i class="fa-solid fa-triangle-exclamation me-1"></i>Stock Update Needed:</strong>
+        <ul class="mb-0 mt-1 small">
+          {% for issue in stock_issues %}
+            <li>{{ issue }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    {% if cart_items %}
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="surface-card p-3 p-md-4">
+            <div class="d-flex flex-column gap-3">
+              {% for item in cart_items %}
+                <div class="row g-3 align-items-center pb-3 {% if not loop.last %}border-bottom{% endif %}">
+                  <div class="col-4 col-sm-3 col-md-2">
+                    <a href="{{ url_for('product_details', product_id=item.product_id) }}">
+                      <img src="{{ url_for('static', filename=item.image) }}" alt="{{ item.product_name }}" class="img-fluid rounded-3 border" style="aspect-ratio: 1/1; object-fit: cover;">
+                    </a>
+                  </div>
+
+                  <div class="col-8 col-sm-9 col-md-5">
+                    <span class="small text-terracotta fw-semibold">{{ item.category }}</span>
+                    <h2 class="h6 fw-bold mb-1">
+                      <a href="{{ url_for('product_details', product_id=item.product_id) }}">{{ item.product_name }}</a>
+                    </h2>
+                    <div class="small text-muted-earth">
+                      by {{ item.artisan_name }} &bull; {{ item.artisan_location }}
+                    </div>
+                    <div class="small fw-semibold text-primary-sage mt-1">
+                      Unit Price: &#8377;{{ "%.2f"|format(item.price) }}
+                    </div>
+                  </div>
+
+                  <div class="col-7 col-md-3">
+                    <form method="POST" action="{{ url_for('update_cart', product_id=item.product_id) }}" class="d-flex align-items-center gap-2">
+                      <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.stock if item.stock > 0 else 1 }}" class="form-control form-control-sm text-center" style="width: 68px;" aria-label="Quantity">
+                      <button type="submit" class="btn btn-outline-sage btn-sm">Update</button>
+                    </form>
+                    <div class="text-muted-earth mt-1" style="font-size: 0.74rem;">
+                      {{ item.stock }} in stock
+                    </div>
+                  </div>
+
+                  <div class="col-5 col-md-2 text-end">
+                    <div class="fw-bold text-primary-sage mb-2">&#8377;{{ "%.2f"|format(item.subtotal) }}</div>
+                    <form method="POST" action="{{ url_for('remove_from_cart', product_id=item.product_id) }}">
+                      <button type="submit" class="btn btn-sm btn-link text-danger text-decoration-none p-0 small">
+                        <i class="fa-regular fa-trash-can me-1"></i>Remove
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="surface-card p-4">
+            <h2 class="h5 fw-bold mb-3">Order Summary</h2>
+            <div class="d-flex justify-content-between mb-2 small">
+              <span class="text-muted-earth">Items Subtotal</span>
+              <span class="fw-semibold">&#8377;{{ "%.2f"|format(grand_total) }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2 small">
+              <span class="text-muted-earth">Artisan Packaging &amp; Shipping</span>
+              <span class="text-primary-sage fw-semibold">Free</span>
+            </div>
+            <hr>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <span class="fw-bold">Total Payable</span>
+              <span class="fs-4 fw-bold text-primary-sage">&#8377;{{ "%.2f"|format(grand_total) }}</span>
+            </div>
+
+            {% if current_user and current_user.role == 'customer' %}
+              {% if stock_issues %}
+                <button type="button" class="btn btn-secondary w-100 disabled" disabled>
+                  Resolve Stock Issues First
+                </button>
+              {% else %}
+                <a href="{{ url_for('checkout') }}" class="btn btn-sage w-100 py-2">
+                  Proceed to Checkout <i class="fa-solid fa-arrow-right ms-2"></i>
+                </a>
+              {% endif %}
+            {% else %}
+              <a href="{{ url_for('login', next=url_for('checkout')) }}" class="btn btn-sage w-100 py-2">
+                Log In to Checkout <i class="fa-solid fa-arrow-right ms-2"></i>
+              </a>
+              <p class="small text-muted-earth text-center mt-2 mb-0">
+                Sign in with a customer account to save &amp; confirm your order.
+              </p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="surface-card p-5 text-center">
+        <i class="fa-solid fa-bag-shopping fs-1 text-muted-earth mb-3"></i>
+        <h2 class="h4 fw-bold">Your cart is empty</h2>
+        <p class="text-muted-earth mb-4">
+          Discover hand-thrown pottery, woven textiles, carved woodwork, and tribal crafts made by local artisans.
+        </p>
+        <a href="{{ url_for('marketplace') }}" class="btn btn-sage px-4">Explore Marketplace</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

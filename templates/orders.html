@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders — EVERLOOM{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+      <div>
+        <span class="section-kicker">Order Tracking</span>
+        <h1 class="section-heading mb-0">My Orders</h1>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('customer_dashboard') }}" class="btn btn-outline-sage btn-sm">Customer Profile</a>
+        <a href="{{ url_for('marketplace') }}" class="btn btn-sage btn-sm">Shop More Crafts</a>
+      </div>
+    </div>
+
+    {% set status_flow = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered'] %}
+
+    {% if orders %}
+      <div class="d-flex flex-column gap-4">
+        {% for order in orders %}
+          <div class="surface-card p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 border-bottom">
+              <div>
+                <h2 class="h5 fw-bold mb-1">Order #{{ order.order_id }}</h2>
+                <div class="small text-muted-earth">
+                  <i class="fa-regular fa-calendar me-1"></i>Placed on {{ order.order_date }}
+                </div>
+              </div>
+              <div class="d-flex align-items-center gap-3">
+                <span class="status-pill status-{{ order.order_status.lower() }}">{{ order.order_status }}</span>
+                <span class="fs-5 fw-bold text-primary-sage">&#8377;{{ "%.2f"|format(order.total_amount) }}</span>
+              </div>
+            </div>
+
+            {% if order.order_status != 'Cancelled' %}
+              {% set current_idx = status_flow.index(order.order_status) if order.order_status in status_flow else 0 %}
+              <div class="order-steps">
+                {% for st in status_flow %}
+                  <div class="order-step {% if loop.index0 <= current_idx %}completed{% endif %}">
+                    <div class="order-step-dot">
+                      {% if loop.index0 <= current_idx %}
+                        <i class="fa-solid fa-check"></i>
+                      {% else %}
+                        {{ loop.index }}
+                      {% endif %}
+                    </div>
+                    <div>{{ st }}</div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="mt-3 pt-3 border-top">
+              <div class="row g-3">
+                {% for item in items_by_order.get(order.order_id, []) %}
+                  <div class="col-md-6">
+                    <div class="d-flex align-items-center gap-3 p-2 rounded-3 bg-cream border">
+                      <img src="{{ url_for('static', filename=item.image) }}" alt="{{ item.product_name }}" class="rounded-2" style="width: 56px; height: 56px; object-fit: cover;">
+                      <div class="flex-grow-1">
+                        <div class="fw-bold small">{{ item.product_name }}</div>
+                        <div class="text-muted-earth" style="font-size: 0.76rem;">
+                          by {{ item.artisan_name }} ({{ item.artisan_location }})
+                        </div>
+                        <div class="small">
+                          Qty: {{ item.quantity }} &times; &#8377;{{ "%.2f"|format(item.price) }}
+                        </div>
+                      </div>
+                      <div class="fw-bold small text-primary-sage">
+                        &#8377;{{ "%.2f"|format(item.quantity * item.price) }}
+                      </div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            {% if order.order_status == 'Pending' %}
+              <div class="mt-3 text-end">
+                <form method="POST" action="{{ url_for('cancel_customer_order', order_id=order.order_id) }}" onsubmit="return confirm('Cancel Order #{{ order.order_id }}?');">
+                  <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                    Cancel Order
+                  </button>
+                </form>
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="surface-card p-5 text-center">
+        <i class="fa-solid fa-box-open fs-1 text-muted-earth mb-3"></i>
+        <h2 class="h4 fw-bold">No orders placed yet</h2>
+        <p class="text-muted-earth mb-4">When you purchase handmade crafts on EVERLOOM, you can track them step-by-step here.</p>
+        <a href="{{ url_for('marketplace') }}" class="btn btn-sage px-4">Explore Marketplace</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
